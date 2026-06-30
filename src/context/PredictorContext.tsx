@@ -243,6 +243,25 @@ export const PredictorProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         return getGroupRunnerUp(group);
       }
       if (label.startsWith('3rd Group ')) {
+        const game = games.find((g) => g.id === matchId);
+        if (game) {
+          const isHome = game.home_team_label === label;
+          const apiTeamId = isHome ? game.home_team_id : game.away_team_id;
+          
+          if (apiTeamId && apiTeamId !== '0') {
+            const apiTeam = getTeamById(apiTeamId);
+            if (apiTeam) {
+              const apiTeamGroup = apiTeam.group;
+              const qualifies = bestThirdPlaceTeams.some((s) => s.team.group === apiTeamGroup);
+              if (qualifies) {
+                const standings = groupStandings[apiTeamGroup];
+                if (standings && standings.length >= 3) {
+                  return standings[2].team;
+                }
+              }
+            }
+          }
+        }
         const idNum = parseInt(matchId, 10);
         return thirdPlaceAssignments[idNum] || null;
       }
@@ -304,6 +323,13 @@ export const PredictorProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       if (isActual) {
         homeScore = parseInt(game.home_score, 10);
         awayScore = parseInt(game.away_score, 10);
+        if (homeScore === awayScore && game.home_penalty_score !== undefined && game.away_penalty_score !== undefined) {
+          const homePenalty = parseInt(game.home_penalty_score, 10);
+          const awayPenalty = parseInt(game.away_penalty_score, 10);
+          if (!isNaN(homePenalty) && !isNaN(awayPenalty)) {
+            winnerId = homePenalty > awayPenalty ? game.home_team_id : game.away_team_id;
+          }
+        }
       } else if (prediction) {
         homeScore = prediction.homeScore;
         awayScore = prediction.awayScore;

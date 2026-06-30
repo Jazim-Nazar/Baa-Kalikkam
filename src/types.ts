@@ -22,6 +22,8 @@ export interface ApiGame {
   away_team_name_en?: string;
   home_team_label?: string; // e.g. "Winner Group E"
   away_team_label?: string; // e.g. "Runner-up Group F"
+  home_penalty_score?: string;
+  away_penalty_score?: string;
 }
 
 export interface MatchPrediction {
